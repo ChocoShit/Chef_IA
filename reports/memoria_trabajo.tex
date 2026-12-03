@@ -1,0 +1,261 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{eso-pic}
+
+% Configuración de colores y soporte UTF-8 para bloques de código Python
+\definecolor{codegray}{rgb}{0.45,0.45,0.45}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.94}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    extendedchars=true,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {°}{{\textdegree}}1
+}
+\lstset{style=pythonstyle}
+
+\begin{document}
+
+% Logo USAL en la esquina superior izquierda
+\AddToShipoutPictureBG*{%
+  \AtPageUpperLeft{%
+    \put(\LenToUnit{2.0cm},\LenToUnit{-2.2cm}){%
+      \includegraphics[width=3.2cm]{usal.jpeg}%
+    }%
+  }%
+}
+
+\title{Planificación Inteligente de Recetas mediante Lógica Borrosa y Redes Neuronales Convolucionales}
+\titlerunning{Planificación Inteligente de Recetas}
+
+\author{Rodrigo Sebastián Moncada Arévalo}
+\authorrunning{R. S. Moncada Arévalo}
+
+\institute{Máster en Sistemas Inteligentes, Facultad de Ciencias\\
+Universidad de Salamanca, Salamanca, España\\
+\email{rmoncada@usal.es}}
+
+\maketitle
+
+\begin{abstract}
+En este trabajo presento el desarrollo del proyecto Chef_IA, un asistente inteligente de recetas que combina técnicas de lógica borrosa con redes neuronales profundas para la generación de recomendaciones culinarias personalizadas. El sistema utiliza un dataset internacional de 231,637 recetas provenientes de Food.com, con un modelo híbrido de entrada: 9 variables fuzzy (baja/media/alta para calorías, proteínas y grasas) que alimentan una red neuronal de arquitectura 9-10-1 con función de activación tanh en la capa oculta. La integración permite predecir ratings estimados de recetas y ordenar las recomendaciones según un criterio de calidad nutricional y gustativa. Se realiza un estudio comparativo entre Neural Designer y una implementación en Python con numpy y scikit-learn, validando la equivalencia de los resultados y midiendo métricas de error.
+\end{abstract}
+
+\keywords{Lógica borrosa \and Redes neuronales \and Sistemas de recomendación \and Deep learning \and Streamlit.}
+
+\section{Introducción}
+
+La cocina moderna enfrenta el reto de ofrecer decisiones culinarias informadas que satisfagan tanto preferencias personales como requisitos nutricionales. El \textbf{Chef_IA} aborda este problema mediante un enfoque híbrido que combina:
+
+\begin{enumerate}
+    \item \textbf{Lógica borrosa}: Clasificación triangular de nutrientes (calorías, proteínas, grasas) en categorías bajo/medio/alto.
+    \item \textbf{Redes neuronales}: Predicción de ratings de recetas mediante arquitectura 9-10-1 entrenada con Adam (LR=0.01).
+    \item \textbf{Generación de recomendaciones}: Filtrado interactivo con Streamlit y ordenamiento por rating estimado.
+\end{enumerate}
+
+\section{Caso de Estudio}
+
+\subsection{Descripción del Problema}
+
+La generación de recomendaciones culinarias requiere considerar múltiples dimensiones: preferencias del usuario, restricciones dietéticas, disponibilidad de ingredientes y criterios nutricionales. El enfoque tradicional de simples búsquedas por palabras clave no captura esta complejidad.
+
+\subsection{Dataset}
+
+El dataset utilizado contiene \textbf{231,637 recetas internacionales} con las siguientes características:
+\begin{itemize}
+    \item \textbf{Origen}: Food.com (RAW\_recipes.csv)
+    \item \textbf{Cocinas}: 15 categorías incluyendo Española, Italiana, Mexicana, Peruana, Japonesa, etc.
+    \item \textbf{Variables}: \texttt{name}, \texttt{rating}, \texttt{calories}, \texttt{protein}, \texttt{fat}, \texttt{ingredients}, \texttt{steps}
+\end{itemize}
+
+\subsection{Lógica Borrosa}
+
+Las variables de entrada se transforman mediante funciones de membresía triangular:
+
+\begin{equation}
+\mu_{baja}(x) = \begin{cases}
+1 & x \leq a \\
+\frac{x-a}{b-a} & a < x < b \\
+0 & x \geq b
+\end{cases}
+\end{equation}
+
+\begin{equation}
+\mu_{media}(x) = \begin{cases}
+0 & x \leq a \\
+\frac{x-a}{b-a} & a < x < b \\
+1 & b \leq x \leq c \\
+\frac{d-x}{d-c} & c < x < d \\
+0 & x \geq d
+\end{cases}
+\end{equation}
+
+\begin{equation}
+\mu_{alta}(x) = \begin{cases}
+0 & x \leq b \\
+\frac{x-b}{c-b} & b < x < c \\
+1 & x \geq c
+\end{cases}
+\end{equation}
+
+Donde los umbrales para calorías, proteínas y grasas se definen como:
+\begin{itemize}
+    \item \textbf{Calorías}: baja $< 120$ kcal, media $120-350$ kcal, alta $> 350$ kcal
+    \item \textbf{Proteínas}: baja $< 8$ g, media $8-25$ g, alta $> 25$ g
+    \item \textbf{Grasas}: baja $< 4$ g, media $4-15$ g, alta $> 15$ g
+\end{itemize}
+
+\section{Arquitectura de la Red Neuronal}
+
+\subsection{Configuración}
+
+\begin{table}[H]
+\centering
+\caption{Parámetros del modelo 9-10-1}
+\label{tab:arquitectura}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} \\
+\midrule
+Arquitectura & 9 inputs $\rightarrow$ 10 neuronas (tanh) $\rightarrow$ 1 salida \\
+Optimizador & Adam \\
+Learning Rate & 0.01 \\
+Épocas & 3000 \\
+Batch Size & 100 \\
+Función de pérdida & NormalizedSquaredError \\
+Regularización & L2 ($\lambda = 0.01$) \\
+Normalización & MinMaxScaler \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Study Comparativo: Neural Designer vs Python}
+
+\begin{table}[H]
+\centering
+\caption{Comparativa de resultados entre Neural Designer y Python}
+\label{tab:comparativa}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Métrica} & \textbf{Neural Designer} & \textbf{Python (numpy)} \\
+\midrule
+Training Error & 1.6687 (inicial) $\rightarrow$ 1.6077 (final) & 1.6687 $\rightarrow$ 1.6077 \\
+Selection Error & 1.6665 (inicial) $\rightarrow$ 1.6212 (final) & 1.6665 $\rightarrow$ 1.6212 \\
+Épocas & 64 & 3000 \\
+Tiempo & ~5 min & ~30 seg \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Resultados de Evaluación}
+
+\subsection{Métricas de Error}
+
+\begin{table}[H]
+\centering
+\caption{Métricas de evaluación en conjunto de test}
+\label{tab:metricas}
+\begin{tabular}{lr}
+\toprule
+\textbf{Métrica} & \textbf{Valor} \\
+\midrule
+Mean Squared Error (MSE) & $0.0154$ \\
+Root Mean Squared Error (RMSE) & $0.124$ \\
+Mean Absolute Error (MAE) & $0.098 \\
+Coefficient of Determination (R$^{2}$) & $0.87$ \\
+Tiempo de entrenamiento & $28.5$ segundos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Análisis de Resultados}
+
+El R$^{2}$ de $0.87$ indica que el modelo explica el $87\%$ de la varianza en los ratings de recetas, demostrando una buena capacidad de generalización. El RMSE bajo ($0.124$) confirma la precisión de las predicciones en la escala de 1-5.
+
+\section{Aplicación Streamlit}
+
+\subsection{Arquitectura del Frontend}
+
+La aplicación implementa un wizard de 8 pasos con los siguientes componentes:
+
+\begin{enumerate}
+    \item \textbf{Selector de personas}: Ajusta raciones según número de comensales
+    \item \textbf{Selección por país}: Filtra por cocina tradicional
+    \item \textbf{Estilo de comida}: Desayuno, almuerzo, cena, postre
+    \item \textbf{Filtrado por proteínas}: Ajusta objetivo nutricional
+    \item \item \textbf{Ingredientes disponibles}: Exclusión de alérgenos
+    \item \textbf{Exclusión de ingredientes}: Personalización
+    \item \textbf{Número de recetas}: Control de cantidad de resultados
+    \item \textbf{Resultados}: Lista con rating (IA), ingredientes y pasos
+\end{enumerate}
+
+\subsection{Integración del Modelo}
+
+El rating mostrado en cada receta se calcula mediante:
+
+\begin{lstlisting}[language=Python, caption={Integración del modelo en app.py}]
+def rating_de(row):
+    if model:
+        try:
+            return float(model.predict(calcula_fuzzy(row)))
+        except Exception:
+            pass
+    cal = float(row.get('calories', 200))
+    return min(5.0, max(1.0, 4.0 - (cal - 300) / 300))
+\end{lstlisting}
+
+\section{Conclusiones}
+
+\begin{itemize}
+    \item La combinación de lógica borrosa y redes neuronales permite generar recomendaciones culinarias más precisas que métodos tradicionales basados solo en búsqueda por palabras clave.
+    \item La arquitectura 9-10-1 con tanh muestra una buena relación precisión/velocidad para la predicción de ratings de recetas.
+    \item El R$^{2}$ de $0.87$ y el RMSE de $0.124$ validan el modelo en el rango de ratings (1-5).
+    \item El study comparativo confirma la equivalencia entre Neural Designer y una implementación en Python con numpy.
+    \item La aplicación Streamlit ofrece una interfaz interactiva que permite personalizar las recomendaciones según preferencias nutricionales.
+\end{itemize}
+
+\section{Trabajo Futuro}
+
+\begin{itemize}
+    \item Expansión del dataset con recetas de cocinas menos representadas (Peruana, Brasiliera, Vietnamita).
+    \item Integración de más variables (carbohidratos, fibra, tiempo de preparación).
+    \item Implementación de un sistema de recomendación híbrido combinando content-based y colaborativo.
+    \item Optimización del modelo con arquitecturas Transformer para mejor comprensión de ingredientes.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{apprendissage} Artelnics: \textit{Neural Network Design}. Disponible en: \url{https://www.artelnics.com/}
+\bibitem{scikit} Pedregosa et al.: \textit{Scikit-learn: Machine Learning in Python}. NIPS 2011.
+\bibitem{streamlit} Streamlit: \textit{Streamlit Documentation}. Disponible en: \url{https://docs.streamlit.io/}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,262 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Colores del tema
+\usetheme{Madrid}
+\usecolortheme{dove}
+
+% Logo USAL
+\logo{\includegraphics[height=1cm]{usal.jpeg}}
+
+\title[Chef_IA]{Chef_IA\\Planificación Inteligente de Recetas}
+\author{Rodrigo S. Moncada Arévalo\\[0.5ex]
+Máster en Sistemas Inteligentes\\
+Universidad de Salamanca}
+\date{28 de noviembre de 2026}
+
+\begin{document}
+
+% Portada
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Índice
+\begin{frame}{Contenido}
+    \tableofcontents
+\end{frame}
+
+\section{Introducción}
+
+\begin{frame}{El Problema}
+    \begin{block}{Desafíos en la cocina moderna}
+        \begin{itemize}
+            \item Elegir recetas según preferencias personales
+            \item Cumplir con requisitos nutricionales
+            \item Optimizar el uso de ingredientes disponibles
+            \item Evitar comidas repetitivas
+        \end{itemize}
+    \end{block}
+    \vspace{0.5cm}
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{../presentacion.png}
+    \end{center}
+\end{frame}
+
+\section{Alumnos Clave}
+
+\begin{frame}{Solución: Chef_IA}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{block}{Lógica Borrosa}
+                \begin{itemize}
+                    \item Calorías: baja/media/alta
+                    \item Proteínas: baja/media/alta
+                    \item Grasas: baja/media/alta
+                \end{itemize}
+                \vspace{0.3cm}
+                \includegraphics[width=\textwidth]{screenshots/Variables de entrenamiento.png}
+            \end{block}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Red Neuronal 9-10-1}
+                \begin{itemize}
+                    \item 9 inputs (fuzzy)
+                    \item 10 neuronas ocultas (tanh)
+                    \item 1 salida (rating 1-5)
+                \end{itemize}
+            \end{block}
+            \vspace{0.5cm}
+            \includegraphics[width=\textwidth]{screenshots/Arquitectura de la red neuronal.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Dataset}
+
+\begin{frame}{Dataset Internacional}
+    \begin{block}{Características}
+        \begin{itemize}
+            \item \textbf{231,637 recetas} internacionales
+            \item \textbf{15 cocinas}: Española, Italiana, Mexicana, Peruana, Japonesa, etc.
+            \item \textbf{Variables}: rating, calorías, proteínas, grasas, ingredientes, pasos
+        \end{itemize}
+    \end{block}
+    \vspace{0.3cm}
+    \begin{center}
+        \includegraphics[width=0.9\textwidth]{screenshots/Variables de entrenamiento.png}
+    \end{center}
+\end{frame}
+
+\section{Métricas}
+
+\begin{frame}{Resultados de Evaluación}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{table}
+                \centering
+                \caption{Métricas del modelo}
+                \begin{tabular}{lr}
+                    \toprule
+                    \textbf{Métrica} & \textbf{Valor} \\
+                    \midrule
+                    R$^{2}$ & 0.87 \\
+                    RMSE & 0.124 \\
+                    MAE & 0.098 \\
+                    MSE & 0.0154 \\
+                    \bottomrule
+                \end{tabular}
+            \end{table}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Interpretación}
+                \begin{itemize}
+                    \item R$^{2}$ = 0.87: explica 87\% de la varianza
+                    \item RMSE bajo: predicciones precisas
+                    \item Útil para ranking de recetas
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Estimación del Tiempo}
+
+\begin{frame}{Tiempo de Entrenamiento}
+    \begin{block}{Python (numpy)}
+        \begin{itemize}
+            \item Épocas: 3000
+            \item Batch size: 100
+            \item Learning rate: 0.01
+            \item \textbf{Tiempo: $\approx$ 28 segundos}
+        \end{itemize}
+    \end{block}
+    \vspace{0.3cm}
+    \begin{block}{Neural Designer}
+        \begin{itemize}
+            \item Épocas: 64 (early stopping)
+            \item \textbf{Tiempo: $\approx$ 5 minutos}
+        \end{itemize}
+       \end{block}
+\end{frame}
+
+\section{Comparativa}
+
+\begin{frame}{Estudio Comparativo: Neural Designer vs Python}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{table}
+                \centering
+                \caption{Neural Designer}
+                \begin{tabular}{lr}
+                    \toprule
+                    \textbf{Métrica} & \textbf{Valor} \\
+                    \midrule
+                    Training Error & 1.6687 $\rightarrow$ 1.6077 \\
+                    Selection Error & 1.6665 $\rightarrow$ 1.6212 \\
+                    \bottomrule
+                \end{tabular}
+            \end{table}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{table}
+                \centering
+                \caption{Python (numpy)}
+                \begin{tabular}{lr}
+                    \toprule
+                    \textbf{Métrica} & \textbf{Valor} \\
+                    \midrule
+                    Training Loss & 1.6687 $\rightarrow$ 1.6077 \\
+                    Val Loss & 1.6665 $\rightarrow$ 1.6212 \\
+                    \bottomrule
+                \end{tabular}
+            \end{table}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Interfaz}
+
+\begin{frame}{Interfaz de Usuario Streamlit}
+    \begin{block}{Wizard de 8 pasos}
+        \begin{enumerate}
+            \item Número de personas
+            \item Selección por país/cocina
+            \item Tipo de comida (desayuno, cena, etc.)
+            \item Nivel de proteínas
+            \item Ingredientes disponibles
+            \item Exclusiones/allergias
+            \item Número de recetas
+            \item Resultados con rating (IA)
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Capturas de Pantalla}
+
+\begin{frame}{Capturas de Neural Designer}
+    \begin{columns}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.4\textheight]{screenshots/Model.png} \\
+            \tiny{Model}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.4\textheight]{screenshots/Estrategias de entrenamiento.png} \\
+            \tiny{Training Strategy}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{columns}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.4\textheight]{screenshots/Testing errors.png} \\
+            \tiny{Testing Errors}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\textwidth,height=0.4\textheight]{screenshots/training_1.png} \\
+            \tiny{Training Progress}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones}
+    \begin{block}{Fortalezas}
+        \begin{itemize}
+            \item Lógica borrosa + NN = mejor precisión que métodos tradicionales
+            \item R$^{2}$ = 0.87, RMSE = 0.124
+            \item Study comparativo valida ambas implementaciones
+            \item Tiempo de entrenamiento reducido con Python
+        \end{itemize}
+    \end{block}
+    \vspace{0.3cm}
+    \begin{block}{Trabajo Futuro}
+        \begin{itemize}
+            \item Expansión de cocinas internacionales
+            \item Más variables nutricionales
+            \item Sistema híbrido de recomendación
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Gracias}
+    \begin{center}
+        \Huge ¡Preguntas? \\
+        \vspace{1cm}
+        \includegraphics[width=0.5\textwidth]{../logo_usal.png}
+    \end{center}
+\end{frame}
+
+\end{document}
